@@ -1,6 +1,6 @@
 {
   "name": "agama-discovery-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Finds Agama installer instances in the local network over mDNS and offers them to the Agama Dashboard over a local REST API and WebSocket.",
   "keywords": [
     "agama",
