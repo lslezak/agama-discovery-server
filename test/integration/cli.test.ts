@@ -108,9 +108,22 @@ describe("CLI (§9)", () => {
     await r.waitFor(/found\s+agama-2\.local\s+127\.0\.0\.1/);
     expect(r.stdout).toMatch(/^Agama discovery server \d+\.\d+\.\d+\n/);
     expect(r.stdout).toContain(`API:      http://localhost:${port}/api/v1  (status page: http://localhost:${port}/)`);
-    expect(r.stdout).toContain("Origins:  * (any web page can read this server; use --allow-origin to restrict it)");
+    expect(r.stdout).toContain("Origins:  https://lslezak.github.io\n");
+    expect(r.stdout).not.toContain("Warning:");
     const info = await request(port, { path: "/api/v1/info" });
     expect(info.json().source).toBe("fake");
+    r.child.kill("SIGINT");
+    expect(await r.exit).toBe(0);
+  });
+
+  it("warns that --allow-origin * is for testing only", async () => {
+    const port = await freePort();
+    const r = start(["--fake", fakeFile, "--port", String(port), "--allow-origin", "*"]);
+    await r.waitFor("Press Ctrl+C to stop.");
+    expect(r.stdout).toContain("Origins:  *\n");
+    expect(r.stdout).toContain(
+      "Warning:  any web page can read this server (--allow-origin *). Use it for testing only.",
+    );
     r.child.kill("SIGINT");
     expect(await r.exit).toBe(0);
   });

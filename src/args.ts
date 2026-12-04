@@ -3,12 +3,10 @@ import { parseArgs as nodeParseArgs } from "node:util";
 import { normalizeOrigin } from "./http/cors.js";
 import { LOG_LEVELS, type LogLevel } from "./log.js";
 import { DEFAULT_SCAN_MS, MAX_SCAN_MS, MIN_SCAN_MS } from "./scanner.js";
-import { DEFAULT_PORT } from "./server.js";
+import { DEFAULT_ORIGINS, DEFAULT_PORT } from "./server.js";
 
 export class UsageError extends Error {}
 
-/** Default allowed origins: any during the development phase (§8.3, decision 2). */
-export const DEFAULT_ORIGINS = ["*"];
 export const MIN_REFRESH_MS = 10_000;
 
 interface CommonConfig {
@@ -44,7 +42,7 @@ export const USAGE = `Usage:
 Server options:
   --port <n>                HTTP port (default ${DEFAULT_PORT}) [AGAMA_DISCOVERY_PORT]
   --host <addr>             listening address (default 127.0.0.1 and ::1) [AGAMA_DISCOVERY_HOST]
-  --allow-origin <origin>   allowed web page origin, repeatable, "*" for any
+  --allow-origin <origin>   allowed web page origin, repeatable; "*" allows any (for testing)
                             (default ${DEFAULT_ORIGINS.join(", ")}) [AGAMA_DISCOVERY_ORIGINS, comma-separated]
   --allow-host <name>       extra allowed Host header name, repeatable
   --refresh <duration>      query interval (default 60s, at least 10s)

@@ -23,7 +23,7 @@ describe("parseArgs", () => {
       command: "serve",
       port: 9580,
       host: undefined,
-      allowOrigins: ["*"],
+      allowOrigins: ["https://lslezak.github.io"],
       allowHosts: [],
       interface: undefined,
       fake: undefined,

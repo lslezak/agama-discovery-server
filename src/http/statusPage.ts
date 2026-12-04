@@ -137,7 +137,7 @@ ${rows}
 <dl>
   <dt>Version</dt><dd>${e(data.version)}</dd>
   <dt>API</dt><dd><code>${e(data.baseUrl)}/api/v1</code></dd>
-  <dt>Allowed origins</dt><dd>${data.origins === "*" ? "<code>*</code> (any web page)" : e(data.origins)}</dd>
+  <dt>Allowed origins</dt><dd>${data.origins === "*" ? "<code>*</code> (any web page; for testing only)" : e(data.origins)}</dd>
   <dt>mDNS</dt><dd>${mdns}</dd>
   <dt>Last scan</dt><dd>${data.scanning ? "running now" : data.lastScan ? e(data.lastScan) : "none yet"}</dd>
 </dl>

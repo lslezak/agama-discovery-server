@@ -11,6 +11,8 @@ import { Scanner } from "./scanner.js";
 import { VERSION } from "./version.js";
 
 export const DEFAULT_PORT = 9580;
+/** Default allowed origins: the official Agama Dashboard (§8.3, decision 2). */
+export const DEFAULT_ORIGINS = ["https://lslezak.github.io"];
 
 export interface DiscoveryServerOptions {
   source: DiscoverySource;
@@ -69,7 +71,7 @@ export class DiscoveryServer {
     });
     this.scanner = new Scanner(this.source, this.registry, { rateLimitMs: options.scanRateLimitMs });
     this.policy = new AccessPolicy({
-      allowOrigins: options.allowOrigins ?? ["*"],
+      allowOrigins: options.allowOrigins ?? DEFAULT_ORIGINS,
       allowHosts: options.allowHosts,
       listenHost: options.host,
     });

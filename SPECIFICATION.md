@@ -41,8 +41,7 @@ directly and tell the dashboard what it found. The dashboard then adds the insta
   It reads a snapshot and then follows changes over one WebSocket (§6). The data is in a form the
   dashboard can use without extra lookups (§5).
 * **Safe by default:** listens on the loopback interface only. Read-only, nothing stored (§8).
-  Once the dashboard has its official address, only that origin may use the server from a browser.
-  During development any origin may (§8.3, decision 2).
+  Only the official dashboard origin may use the server from a browser (§8.3, decision 2).
 * **Small:** one package with no runtime dependencies to download (bundled, §10.2). Fast to fetch
   with `npx`.
 
@@ -68,7 +67,7 @@ directly and tell the dashboard what it found. The dashboard then adds the insta
 | Host | The target host of the service (SRV record), e.g. `agama-2.local`. |
 | Scan | An active search: queries are sent and answers are collected for a short time (§4.3). |
 | Client | A program using the API. Usually the dashboard in a browser. |
-| Dashboard origin | `scheme://host[:port]` of the page using the server, e.g. `https://<owner>.github.io`. |
+| Dashboard origin | `scheme://host[:port]` of the page using the server, e.g. `https://lslezak.github.io`. |
 
 ---
 
@@ -488,10 +487,9 @@ to the dashboard spec and are made there when this server exists.
 ### 8.3 Origins (CORS and WebSocket)
 
 * An allow-list of exact origins (`scheme://host[:port]`), or `*` for any origin.
-  * **Development phase (until the dashboard has its official address):** the default is `*`. The
-    startup output says that any web page can read the server (§9.1).
-  * **Later:** the default becomes the official dashboard origin, and `*` is only for testing, with
-    a warning (§14, decision 2). This must happen before the 1.0.0 release (§12).
+  * The default is the official dashboard origin, `https://lslezak.github.io` (§14, decision 2).
+  * `*` is for testing only. The startup output then warns that any web page can read the server
+    (§9.1).
   * `--allow-origin` replaces the default list. It is repeatable, one origin each.
   * With `*`, the response header is `Access-Control-Allow-Origin: *`, and WebSocket upgrades are
     accepted from any origin. The `Host` check (§8.2) still applies, so DNS rebinding stays
@@ -546,7 +544,7 @@ npx agama-discovery-server [options]
 |---|---|---|---|
 | `--port <n>` | `AGAMA_DISCOVERY_PORT` | `9580` | HTTP port. The dashboard's discovery server address must use the same port (§7.3). |
 | `--host <addr>` | `AGAMA_DISCOVERY_HOST` | loopback (`127.0.0.1` and `::1`) | Listening address (§8.2). |
-| `--allow-origin <origin>` (repeatable) | `AGAMA_DISCOVERY_ORIGINS` (comma-separated) | `*` for now, later the official dashboard origin | Allowed origins, replacing the default (§8.3). |
+| `--allow-origin <origin>` (repeatable) | `AGAMA_DISCOVERY_ORIGINS` (comma-separated) | `https://lslezak.github.io` | Allowed origins, replacing the default (§8.3). |
 | `--allow-host <name>` (repeatable) | – | – | Extra allowed `Host` names (§8.2). |
 | `--interface <addr>` | `AGAMA_DISCOVERY_INTERFACE` | all | Network interface (by its IPv4 address) for mDNS. |
 | `--refresh <duration>` | – | `60s` | Query interval (§4.2), at least `10s`. |
@@ -565,13 +563,16 @@ Startup output (stdout, for people):
 ```
 Agama discovery server 1.0.0
   API:      http://localhost:9580/api/v1  (status page: http://localhost:9580/)
-  Origins:  * (any web page can read this server; use --allow-origin to restrict it)
+  Origins:  https://lslezak.github.io
   mDNS:     browsing _agama._sub._https._tcp.local on all interfaces
 Open the Agama Dashboard; it finds this server automatically. Press Ctrl+C to stop.
 
 10:15:02  found  agama-2.local  192.168.1.120
 10:31:40  lost   agama.local    (goodbye)
 ```
+
+With `--allow-origin '*'`, a warning follows the `mDNS` line:
+`Warning:  any web page can read this server (--allow-origin *). Use it for testing only.`
 
 Exit codes:
 * `0` after Ctrl+C or SIGTERM. It shuts down cleanly: closes the WebSockets (§6.4) and the HTTP
@@ -758,8 +759,8 @@ The README is the user's entry point. It covers:
 | M2 | Registry, REST API, CORS and `Host` checks, status page, fake source. Check the browser rules of §8.4. | Integration tests pass. A test page on another origin reads the API. |
 | M3 | WebSocket events and scans over the socket. | Integration tests for §6 pass. |
 | M4 | CLI polish (output, exit codes, environment), the `scan` command, README with troubleshooting. | Manual checks of §11.2 on Linux, plus at least one of macOS or Windows. |
-| M5 | Bundling, CI, release workflow. Early `0.x` npm releases (default origin `*`). | `npx agama-discovery-server` works on a clean machine. |
-| M6 | Release `1.0.0`: the default origin becomes the official dashboard origin (decision 2). | The dashboard is published, and its origin is the default. |
+| M5 | Bundling, CI, release workflow. Early `0.x` npm releases. | `npx agama-discovery-server` works on a clean machine. |
+| M6 | Release `1.0.0`. | The dashboard is published at its default origin (decision 2). |
 | – | Dashboard integration, in the dashboard repository (§7). | Dashboard spec updated, e2e tests with `--fake`. |
 
 ---
@@ -781,6 +782,6 @@ Resolved on 2026-12-04:
 | # | Topic | Decision | Applied in |
 |---|---|---|---|
 | 1 | Default port | `9580`, changeable with `--port` (or `AGAMA_DISCOVERY_PORT`). It is unregistered with IANA and stays clear of the dashboard's test ports (9443–9460). | §8.2, §9.1, §7 |
-| 2 | Default allowed origin | `*` during the development phase. Before 1.0.0 it changes to the official dashboard origin, and `*` becomes a testing option with a warning. | §1.2, §8.3, §9.1, §12 |
+| 2 | Default allowed origin | The official dashboard origin, `https://lslezak.github.io`. `*` is a testing option, with a warning in the startup output. | §1.2, §8.3, §9.1, §12 |
 | 3 | npm package name and owner | Unscoped `agama-discovery-server`, published from a personal npm account for now. Unscoped keeps the command short (`npx agama-discovery-server`). It can later move to another account or an organisation with npm's ownership tools without changing its name. A scope would tie the name to its owner: `@<user>/…` would need a new package name, and a deprecation of the old one, when it moves. | §10.2 |
 | 4 | License | MIT. | §10.2 |

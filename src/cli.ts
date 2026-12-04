@@ -118,9 +118,12 @@ async function serve(config: ServeConfig, logger: Logger): Promise<number> {
   const lines = [
     `Agama discovery server ${VERSION}`,
     `  API:      ${base}/api/v1  (status page: ${base}/)`,
-    `  Origins:  ${origins === "*" ? "* (any web page can read this server; use --allow-origin to restrict it)" : origins}`,
+    `  Origins:  ${origins}`,
     `  mDNS:     ${describeSource(source, config)}`,
   ];
+  if (server.policy.anyOrigin) {
+    lines.push("  Warning:  any web page can read this server (--allow-origin *). Use it for testing only.");
+  }
   if (!isLoopbackHost(config.host)) {
     lines.push(`  Warning:  listening on ${config.host}: every machine in the network can query this server.`);
   }
@@ -130,6 +133,34 @@ async function serve(config: ServeConfig, logger: Logger): Promise<number> {
       : `Set the discovery server address in the Agama Dashboard settings to ${base}. Press Ctrl+C to stop.`,
     "",
   );
+  // Handle Ctrl+C before saying "Press Ctrl+C": a signal right after the startup block must stop
+  // the server cleanly, not kill it.
+  const stopped = new Promise<number>((resolve) => {
+    let stopping = false;
+    const onSignal = (signal: NodeJS.Signals) => {
+      if (stopping) {
+        logger.warn(`${signal} again: exiting at once.`);
+        resolve(EXIT_OK);
+        return;
+      }
+      stopping = true;
+      logger.info("Stopping…");
+      setTimeout(() => {
+        logger.warn("Shutdown takes too long; exiting anyway.");
+        resolve(EXIT_OK);
+      }, SHUTDOWN_TIMEOUT_MS).unref();
+      server.stop().then(
+        () => resolve(EXIT_OK),
+        (e: Error) => {
+          logger.error(`Shutdown failed: ${e.message}`);
+          resolve(EXIT_OK);
+        },
+      );
+    };
+    process.on("SIGINT", onSignal);
+    process.on("SIGTERM", onSignal);
+  });
+
   logger.print(lines.join("\n"), {
     msg: "started",
     version: VERSION,
@@ -173,32 +204,6 @@ async function serve(config: ServeConfig, logger: Logger): Promise<number> {
     if (!state.ready) logger.warn(mdnsHint(state));
     else if (!wasReady) logger.info("mDNS is available again.");
     wasReady = state.ready;
-  });
-
-  const stopped = new Promise<number>((resolve) => {
-    let stopping = false;
-    const onSignal = (signal: NodeJS.Signals) => {
-      if (stopping) {
-        logger.warn(`${signal} again: exiting at once.`);
-        resolve(EXIT_OK);
-        return;
-      }
-      stopping = true;
-      logger.info("Stopping…");
-      setTimeout(() => {
-        logger.warn("Shutdown takes too long; exiting anyway.");
-        resolve(EXIT_OK);
-      }, SHUTDOWN_TIMEOUT_MS).unref();
-      server.stop().then(
-        () => resolve(EXIT_OK),
-        (e: Error) => {
-          logger.error(`Shutdown failed: ${e.message}`);
-          resolve(EXIT_OK);
-        },
-      );
-    };
-    process.on("SIGINT", onSignal);
-    process.on("SIGTERM", onSignal);
   });
 
   await server.startDiscovery();

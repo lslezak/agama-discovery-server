@@ -24,7 +24,7 @@ The server also has a status page for people at <http://localhost:9580/>.
 ```
 Agama discovery server 0.1.0
   API:      http://localhost:9580/api/v1  (status page: http://localhost:9580/)
-  Origins:  * (any web page can read this server; use --allow-origin to restrict it)
+  Origins:  https://lslezak.github.io
   mDNS:     browsing _agama._sub._https._tcp.local on all interfaces
 Open the Agama Dashboard; it finds this server automatically. Press Ctrl+C to stop.
 
@@ -51,20 +51,20 @@ agama-discovery-server [serve] [options]   run the discovery server
 agama-discovery-server scan [options]      scan once, print the result and exit
 ```
 
-| Option                      | Environment variable                        | Default               | Meaning                                                                     |
-| --------------------------- | ------------------------------------------- | --------------------- | --------------------------------------------------------------------------- |
-| `--port <n>`                | `AGAMA_DISCOVERY_PORT`                      | `9580`                | HTTP port. The dashboard's discovery server address must use the same port. |
-| `--host <addr>`             | `AGAMA_DISCOVERY_HOST`                      | `127.0.0.1` and `::1` | Listening address (see [Security](#security)).                              |
-| `--allow-origin <origin>`   | `AGAMA_DISCOVERY_ORIGINS` (comma-separated) | `*`                   | Allowed web page origins, repeatable. Replaces the default.                 |
-| `--allow-host <name>`       |                                             |                       | Extra allowed `Host` header names, repeatable.                              |
-| `--interface <addr>`        | `AGAMA_DISCOVERY_INTERFACE`                 | all                   | Network interface for mDNS, by its IPv4 address.                            |
-| `--refresh <duration>`      |                                             | `60s`                 | Query interval, at least `10s`.                                             |
-| `--stale-after <duration>`  |                                             | `150s`                | An instance not heard of for this long is shown as stale.                   |
-| `--expire-after <duration>` |                                             | `10m`                 | An instance not heard of for this long is removed.                          |
-| `--fake <file>`             |                                             |                       | Read instances from a JSON file instead of mDNS (tests, demos).             |
-| `--log-level <level>`       | `AGAMA_DISCOVERY_LOG_LEVEL`                 | `info`                | `error`, `warn`, `info` or `debug` (`debug` logs every mDNS packet).        |
-| `--json-logs`               |                                             | off                   | Print every output line as a JSON object.                                   |
-| `--version`, `--help`       |                                             |                       |                                                                             |
+| Option                      | Environment variable                        | Default                     | Meaning                                                                                   |
+| --------------------------- | ------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------- |
+| `--port <n>`                | `AGAMA_DISCOVERY_PORT`                      | `9580`                      | HTTP port. The dashboard's discovery server address must use the same port.               |
+| `--host <addr>`             | `AGAMA_DISCOVERY_HOST`                      | `127.0.0.1` and `::1`       | Listening address (see [Security](#security)).                                            |
+| `--allow-origin <origin>`   | `AGAMA_DISCOVERY_ORIGINS` (comma-separated) | `https://lslezak.github.io` | Allowed web page origins, repeatable. Replaces the default. `*` allows any (for testing). |
+| `--allow-host <name>`       |                                             |                             | Extra allowed `Host` header names, repeatable.                                            |
+| `--interface <addr>`        | `AGAMA_DISCOVERY_INTERFACE`                 | all                         | Network interface for mDNS, by its IPv4 address.                                          |
+| `--refresh <duration>`      |                                             | `60s`                       | Query interval, at least `10s`.                                                           |
+| `--stale-after <duration>`  |                                             | `150s`                      | An instance not heard of for this long is shown as stale.                                 |
+| `--expire-after <duration>` |                                             | `10m`                       | An instance not heard of for this long is removed.                                        |
+| `--fake <file>`             |                                             |                             | Read instances from a JSON file instead of mDNS (tests, demos).                           |
+| `--log-level <level>`       | `AGAMA_DISCOVERY_LOG_LEVEL`                 | `info`                      | `error`, `warn`, `info` or `debug` (`debug` logs every mDNS packet).                      |
+| `--json-logs`               |                                             | off                         | Print every output line as a JSON object.                                                 |
+| `--version`, `--help`       |                                             |                             |                                                                                           |
 
 `scan` takes `--duration <duration>` (default `3s`, `1s` to `30s`), `--json`, `--interface`,
 `--fake`, `--log-level` and `--json-logs`.
@@ -140,10 +140,21 @@ Errors are Problem Details (RFC 9457).
   stores nothing and never connects to the Agama instances.
 - Requests whose `Host` header is not `localhost`, `127.0.0.1` or `[::1]` with the server's port
   are refused (`421`), which blocks DNS rebinding attacks. Allow more names with `--allow-host`.
-- **Allowed origins:** during the development phase, any web page may read the server (`*`).
-  The data is announced in your local network anyway, but you can restrict it to the dashboard,
-  for example `--allow-origin https://<owner>.github.io`. Before 1.0.0 the default becomes the
-  official dashboard origin. WebSocket connections from other origins are refused (`403`).
+- **Allowed origins:** by default only the Agama Dashboard at `https://lslezak.github.io` may
+  read the server from a browser. Other web pages get no CORS headers, so the browser hides the
+  answers from them, and their WebSocket connections are refused (`403`). The server's own status
+  page always works.
+- **Testing with other pages:** to use the server from a dashboard running elsewhere, for example
+  a development build, allow its origin:
+
+  ```sh
+  npx agama-discovery-server@latest --allow-origin http://localhost:8080
+  ```
+
+  `--allow-origin '*'` allows every web page (quote the `*` for the shell). Use it for testing
+  only: any page you open could then read the list of Agama instances in your network. The
+  server prints a warning when it runs with `*`.
+
 - `--host 0.0.0.0` (for example in a container) makes the server reachable from every machine in
   the network. The `Host` check is then off unless `--allow-host` names are given.
 - No telemetry and no update checks. The only network traffic is mDNS on UDP port 5353 and the

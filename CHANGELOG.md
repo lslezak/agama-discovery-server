@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The project follows
 [semantic versioning](https://semver.org/). The REST and WebSocket API version (`apiVersion`) is
 separate and changes only on breaking API changes.
 
+## 0.1.1
+
+Small update:
+
+- Changed the default origin to `https://lslezak.github.io`.
+
 ## 0.1.0
 
 First version:

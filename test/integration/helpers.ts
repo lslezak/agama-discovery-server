@@ -53,7 +53,8 @@ export async function startServer(
   const dir = await TempDir.create();
   const fakeFile = await dir.write("fake.json", { instances });
   const source = new FakeSource(fakeFile, { debounceMs: 10 });
-  const server = new DiscoveryServer({ source, port: 0, ...options });
+  // Most tests use any origin; the ones about origins set their own list.
+  const server = new DiscoveryServer({ source, port: 0, allowOrigins: ["*"], ...options });
   await server.start();
   return {
     server,

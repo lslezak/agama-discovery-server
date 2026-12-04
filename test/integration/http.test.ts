@@ -172,6 +172,21 @@ describe("REST API (§5)", () => {
     expect(res.headers["content-security-policy"]).not.toContain("unsafe-eval");
   });
 
+  it("allows only the official dashboard by default", async () => {
+    const d = await startServer([agama("agama.local")], { allowOrigins: undefined });
+    try {
+      const official = await request(d.port, {
+        path: "/api/v1/info",
+        headers: { Origin: "https://lslezak.github.io" },
+      });
+      expect(official.headers["access-control-allow-origin"]).toBe("https://lslezak.github.io");
+      const other = await request(d.port, { path: "/api/v1/info", headers: { Origin: DASHBOARD } });
+      expect(other.headers["access-control-allow-origin"]).toBeUndefined();
+    } finally {
+      await d.close();
+    }
+  });
+
   it("sends CORS headers with * on success and errors", async () => {
     for (const [method, path] of [
       ["GET", "/api/v1/info"],
