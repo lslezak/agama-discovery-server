@@ -194,7 +194,7 @@ The multicast integration test publishes a fake Agama service with `bonjour-serv
 itself where multicast does not work; set `SKIP_MULTICAST=1` to skip it explicitly.
 
 Releases: push a `v*` tag matching the `package.json` version; GitHub Actions publishes to npm
-with provenance.
+through trusted publishing (no npm token stored in GitHub), with provenance.
 
 ## License
 

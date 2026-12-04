@@ -6,7 +6,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance
+  id-token: write # npm trusted publishing (OIDC) and provenance
 
 jobs:
   publish:
@@ -30,6 +30,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run smoke
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Trusted publishing: npm exchanges the GitHub OIDC token for a short-lived publish token, so
+      # no NPM_TOKEN secret is needed. It needs npm 11.5.1 or newer, and adds provenance itself.
+      - name: Check the npm version
+        run: |
+          npm_version="$(npm --version)"
+          if [ "$(printf '%s\n' 11.5.1 "$npm_version" | sort -V | head -n1)" != 11.5.1 ]; then
+            echo "Trusted publishing needs npm 11.5.1 or newer, found $npm_version" >&2
+            exit 1
+          fi
+      - run: npm publish --access public

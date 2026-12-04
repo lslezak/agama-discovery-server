@@ -675,8 +675,8 @@ agama-discovery-server/
 * CI (GitHub Actions) on Linux with Node 22 and 24: lint, type check, unit and integration tests,
   build, `npm pack`. It also runs a smoke test that starts `node dist/cli.js --fake …` and queries
   it.
-* Release: a `v*` tag publishes to npm from GitHub Actions with provenance (`npm publish
-  --provenance`).
+* Release: a `v*` tag publishes to npm from GitHub Actions through npm's trusted publishing
+  (OIDC, no stored token), which also adds provenance.
 
 ### 10.4 README
 
