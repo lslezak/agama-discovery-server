@@ -670,8 +670,9 @@ agama-discovery-server/
 
 ### 10.3 Development
 
-* `npm run build` (tsc type check plus esbuild bundle), `npm run dev` (run from sources with watch),
-  `npm run lint` (ESLint and Prettier, as in the dashboard), `npm test` (Vitest).
+* `npm run build` (tsc type check plus esbuild bundle), `npm run dev` (run from sources),
+  `npm run watch` (the same, restarted on changes), `npm run lint` (ESLint and Prettier, as in the
+  dashboard), `npm test` (Vitest).
 * CI (GitHub Actions) on Linux with Node 22 and 24: lint, type check, unit and integration tests,
   build, `npm pack`. It also runs a smoke test that starts `node dist/cli.js --fake …` and queries
   it.

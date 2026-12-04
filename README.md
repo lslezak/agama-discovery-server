@@ -183,7 +183,8 @@ Run `npx agama-discovery-server scan --log-level debug` to see every mDNS packet
 
 ```sh
 npm install
-npm run dev -- --fake test/fixtures/two-instances.json   # run from sources, restart on changes
+npm run dev -- --fake test/fixtures/two-instances.json   # run from sources
+npm run watch -- --fake test/fixtures/two-instances.json # the same, restarted on source changes
 npm test                                                 # unit and integration tests (Vitest)
 npm run lint                                             # ESLint and Prettier
 npm run build                                            # type check and bundle into dist/cli.js

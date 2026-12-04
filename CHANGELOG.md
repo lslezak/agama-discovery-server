@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The project follows
 [semantic versioning](https://semver.org/). The REST and WebSocket API version (`apiVersion`) is
 separate and changes only on breaking API changes.
 
+## 0.1.2 (unreleased)
+
+- Add "npm run watch" for automtic rebuild, "npm run dev" builds only once
+
 ## 0.1.1
 
 Small update:
